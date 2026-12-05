@@ -1,0 +1,33 @@
+# Python 虚拟环境与缓存
+.venv/
+.venv_lockcheck/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 密钥与环境变量
+.env
+.env.*
+
+# 原始数据与构建产物（体积大，不进 Git）
+data/raw/
+data/processed/
+data/*.duckdb
+data/*.db
+
+# 外部工具二进制与压缩包
+tools/
+
+# 教学任务卡与早期残留 manifest（内部过程文件，不对外展示）
+TASK_T0.1_T1.1.md
+tests/data/holdout/holdout_manifest.jsonl
+
+# IDE 配置
+.idea/
+.vscode/
+
+# 系统文件
+.DS_Store
+Thumbs.db

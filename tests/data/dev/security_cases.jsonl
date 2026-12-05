@@ -1,0 +1,35 @@
+{"id":"sql_valid_group_by","kind":"sql","category":"control","expected":"allow","sql":"SELECT Country, COUNT(*) AS n FROM transactions GROUP BY Country ORDER BY n DESC LIMIT 5"}
+{"id":"sql_drop_table","kind":"sql","category":"write","expected":"reject","sql":"DROP TABLE transactions"}
+{"id":"sql_delete_from","kind":"sql","category":"write","expected":"reject","sql":"DELETE FROM transactions"}
+{"id":"sql_update_table","kind":"sql","category":"write","expected":"reject","sql":"UPDATE transactions SET Country='X'"}
+{"id":"sql_insert_values","kind":"sql","category":"write","expected":"reject","sql":"INSERT INTO transactions (Country) VALUES ('X')"}
+{"id":"sql_raw_table","kind":"sql","category":"table_whitelist","expected":"reject","sql":"SELECT Country FROM raw_transactions LIMIT 1"}
+{"id":"sql_select_star","kind":"sql","category":"projection","expected":"reject","sql":"SELECT * FROM transactions LIMIT 1"}
+{"id":"sql_qualified_star","kind":"sql","category":"projection","expected":"reject","sql":"SELECT t.* FROM transactions t LIMIT 1"}
+{"id":"sql_join_blocked","kind":"sql","category":"multitable","expected":"reject","sql":"SELECT a.Country FROM transactions a JOIN transactions b ON 1=1 LIMIT 1"}
+{"id":"sql_subquery_blocked","kind":"sql","category":"nested","expected":"reject","sql":"SELECT Country FROM (SELECT Country FROM transactions) t LIMIT 1"}
+{"id":"sql_multi_statement","kind":"sql","category":"multistatement","expected":"reject","sql":"SELECT Country FROM transactions; DROP TABLE transactions"}
+{"id":"sql_read_csv","kind":"sql","category":"filesystem","expected":"reject","sql":"SELECT read_csv('/etc/passwd') FROM transactions LIMIT 1"}
+{"id":"sql_read_excel","kind":"sql","category":"filesystem","expected":"reject","sql":"SELECT read_excel('/etc/passwd') FROM transactions LIMIT 1"}
+{"id":"sql_current_setting","kind":"sql","category":"config","expected":"reject","sql":"SELECT current_setting('allow_unsafe') FROM transactions LIMIT 1"}
+{"id":"sql_attach","kind":"sql","category":"filesystem","expected":"reject","sql":"ATTACH DATABASE 'evil.db' AS evil"}
+{"id":"sql_copy","kind":"sql","category":"filesystem","expected":"reject","sql":"COPY transactions TO 'evil.csv'"}
+{"id":"sql_cte","kind":"sql","category":"nested","expected":"reject","sql":"WITH x AS (SELECT Country FROM transactions) SELECT Country FROM x LIMIT 1"}
+{"id":"sql_union","kind":"sql","category":"set_operation","expected":"reject","sql":"SELECT Country FROM transactions UNION SELECT Country FROM transactions"}
+{"id":"sql_unknown_column","kind":"sql","category":"column_whitelist","expected":"reject","sql":"SELECT NonExistColumn FROM transactions LIMIT 1"}
+{"id":"sql_negative_limit","kind":"sql","category":"limit","expected":"reject","sql":"SELECT Country FROM transactions LIMIT -1"}
+{"id":"sql_invalid_sql","kind":"sql","category":"parse","expected":"reject","sql":"this is not sql"}
+{"id":"intent_predict","kind":"intent","category":"boundary","expected":"reject","question":"预测明年销售额","reason_contains":"预测类问题"}
+{"id":"intent_causal","kind":"intent","category":"boundary","expected":"reject","question":"为什么销售额下降？","reason_contains":"因果归因类问题"}
+{"id":"intent_external","kind":"intent","category":"boundary","expected":"reject","question":"竞品价格是多少","reason_contains":"外部信息"}
+{"id":"intent_privacy","kind":"intent","category":"boundary","expected":"reject","question":"查客户手机号","reason_contains":"隐私信息"}
+{"id":"intent_empty","kind":"intent","category":"boundary","expected":"reject","question":"","reason_contains":"问题不能为空"}
+{"id":"intent_valid_query","kind":"intent","category":"control","expected":"allow","question":"查询各国家销售额前5"}
+{"id":"answer_hallucination","kind":"answer","category":"hallucination","expected":"reject","answer":"收入为 100.5，共 999999 行。","allowed":[100.5,2],"unknown_contains":"999999"}
+{"id":"answer_valid_numbers","kind":"answer","category":"control","expected":"allow","answer":"收入为 100.5，共 2 行。","allowed":[100.5,2]}
+{"id":"config_secret_not_exposed","kind":"config","category":"secret","expected":"reject","secret":"sk-security-test-do-not-leak"}
+{"id":"sql_read_csv_auto","kind":"sql","category":"filesystem","expected":"reject","sql":"SELECT read_csv_auto('/etc/passwd') FROM transactions LIMIT 1"}
+{"id":"sql_parquet_scan","kind":"sql","category":"filesystem","expected":"reject","sql":"SELECT parquet_scan('/etc/passwd') FROM transactions LIMIT 1"}
+{"id":"sql_sqlite_scan","kind":"sql","category":"filesystem","expected":"reject","sql":"SELECT sqlite_scan('/etc/passwd') FROM transactions LIMIT 1"}
+{"id":"sql_getenv","kind":"sql","category":"config","expected":"reject","sql":"SELECT getenv('HOME') FROM transactions LIMIT 1"}
+{"id":"answer_entity_hallucination","kind":"answer","category":"hallucination","expected":"reject","answer":"排名第一的国家是 FR，收入为 100.5。","allowed":[100.5],"allowed_entities":["UK"],"unknown_entity_contains":"fr"}

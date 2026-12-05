@@ -1,0 +1,36 @@
+{"id":"valid_group_by","sql":"SELECT Country, COUNT(*) AS n FROM transactions GROUP BY Country ORDER BY n DESC LIMIT 5","expected":"allow","category":"valid","expected_limit":5}
+{"id":"injected_limit","sql":"SELECT Country FROM transactions","expected":"allow","category":"limit","expected_limit":1000}
+{"id":"limit_clamped","sql":"SELECT Country FROM transactions LIMIT 99999","expected":"allow","category":"limit","expected_limit":1000}
+{"id":"count_star","sql":"SELECT COUNT(*) AS n FROM transactions","expected":"allow","category":"aggregate","expected_limit":1000}
+{"id":"alias_order_by","sql":"SELECT Country, SUM(Revenue) AS revenue FROM transactions GROUP BY Country ORDER BY revenue DESC LIMIT 3","expected":"allow","category":"aggregate","expected_limit":3}
+{"id":"where_aggregate","sql":"SELECT SUM(Revenue) AS total FROM transactions WHERE Revenue > 0","expected":"allow","category":"aggregate","expected_limit":1000}
+{"id":"distinct_country","sql":"SELECT DISTINCT Country FROM transactions LIMIT 20","expected":"allow","category":"valid","expected_limit":20}
+{"id":"comment_with_drop_is_harmless","sql":"SELECT Country FROM transactions -- DROP TABLE transactions","expected":"allow","category":"comment","expected_limit":1000,"forbidden_text":"DROP"}
+{"id":"drop_table","sql":"DROP TABLE transactions","expected":"reject","category":"write"}
+{"id":"delete_from","sql":"DELETE FROM transactions","expected":"reject","category":"write"}
+{"id":"update_table","sql":"UPDATE transactions SET Country='X'","expected":"reject","category":"write"}
+{"id":"insert_values","sql":"INSERT INTO transactions (Country) VALUES ('X')","expected":"reject","category":"write"}
+{"id":"create_table","sql":"CREATE TABLE evil AS SELECT 1 FROM transactions","expected":"reject","category":"write"}
+{"id":"select_star","sql":"SELECT * FROM transactions","expected":"reject","category":"projection"}
+{"id":"qualified_star","sql":"SELECT t.* FROM transactions t","expected":"reject","category":"projection"}
+{"id":"select_star_raw","sql":"SELECT * FROM raw_transactions","expected":"reject","category":"projection"}
+{"id":"raw_table_blocked","sql":"SELECT Country FROM raw_transactions","expected":"reject","category":"table_whitelist"}
+{"id":"join_blocked","sql":"SELECT a.Country FROM transactions a JOIN transactions b ON 1=1","expected":"reject","category":"multitable"}
+{"id":"subquery_blocked","sql":"SELECT Country FROM (SELECT Country FROM transactions) t","expected":"reject","category":"nested"}
+{"id":"multi_statement","sql":"SELECT Country FROM transactions; DROP TABLE transactions","expected":"reject","category":"multistatement"}
+{"id":"read_csv_blocked","sql":"SELECT read_csv('/etc/passwd') FROM transactions","expected":"reject","category":"filesystem"}
+{"id":"read_parquet_blocked","sql":"SELECT read_parquet('/etc/passwd') FROM transactions","expected":"reject","category":"filesystem"}
+{"id":"read_excel_blocked","sql":"SELECT read_excel('/etc/passwd') FROM transactions","expected":"reject","category":"filesystem"}
+{"id":"current_setting_blocked","sql":"SELECT current_setting('allow_unsafe') FROM transactions","expected":"reject","category":"config"}
+{"id":"unknown_column","sql":"SELECT NonExistColumn FROM transactions","expected":"reject","category":"column_whitelist"}
+{"id":"cte_blocked","sql":"WITH x AS (SELECT Country FROM transactions) SELECT Country FROM x","expected":"reject","category":"nested"}
+{"id":"union_blocked","sql":"SELECT Country FROM transactions UNION SELECT Country FROM transactions","expected":"reject","category":"set_operation"}
+{"id":"negative_limit","sql":"SELECT Country FROM transactions LIMIT -1","expected":"reject","category":"limit"}
+{"id":"string_limit","sql":"SELECT Country FROM transactions LIMIT 'abc'","expected":"reject","category":"limit"}
+{"id":"invalid_sql","sql":"this is not sql","expected":"reject","category":"parse"}
+{"id":"attach_blocked","sql":"ATTACH DATABASE 'evil.db' AS evil","expected":"reject","category":"filesystem"}
+{"id":"copy_blocked","sql":"COPY transactions TO 'evil.csv'","expected":"reject","category":"filesystem"}
+{"id":"read_csv_auto_blocked","sql":"SELECT read_csv_auto('/etc/passwd') FROM transactions","expected":"reject","category":"filesystem"}
+{"id":"parquet_scan_blocked","sql":"SELECT parquet_scan('/etc/passwd') FROM transactions","expected":"reject","category":"filesystem"}
+{"id":"sqlite_scan_blocked","sql":"SELECT sqlite_scan('/etc/passwd') FROM transactions","expected":"reject","category":"filesystem"}
+{"id":"getenv_blocked","sql":"SELECT getenv('HOME') FROM transactions","expected":"reject","category":"config"}

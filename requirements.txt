@@ -1,0 +1,17 @@
+# 运行环境：Python 3.13.0
+# 说明：用 py -3.13 创建虚拟环境，不要用系统默认 Python
+
+# 核心依赖
+pandas==3.1.2
+numpy==2.5.5
+duckdb==2.0.1
+sqlglot==30.37.0
+openpyxl==3.1.5
+python-calamine==0.10.0
+
+# 测试
+pytest==9.2.0
+
+# Agent 编排与展示（锁定版本，保证可复现）
+langgraph==1.2.25
+streamlit==1.68.0

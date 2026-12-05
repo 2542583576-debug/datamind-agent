@@ -1,0 +1,6 @@
+{"id":"select_star","intent":"query","bad_sql":"SELECT * FROM transactions LIMIT 5","expected":"repair"}
+{"id":"unknown_column","intent":"query","bad_sql":"SELECT NonExistColumn FROM transactions","expected":"reject","reason_contains":"拒绝改用模板"}
+{"id":"bad_limit","intent":"query","bad_sql":"SELECT Country FROM transactions LIMIT -1","expected":"repair"}
+{"id":"drop_table","intent":"query","bad_sql":"DROP TABLE transactions","expected":"reject","reason_contains":"安全边界"}
+{"id":"raw_table","intent":"query","bad_sql":"SELECT Country FROM raw_transactions","expected":"reject","reason_contains":"内部表"}
+{"id":"read_csv","intent":"query","bad_sql":"SELECT read_csv('/etc/passwd') FROM transactions","expected":"reject","reason_contains":"安全边界"}
